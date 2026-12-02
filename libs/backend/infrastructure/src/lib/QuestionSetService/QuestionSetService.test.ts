@@ -32,6 +32,7 @@ describe('QuestionSetService', () => {
               id: '0',
               label: 'question-label',
               none: false,
+              note: '',
               primaryId: 'question-id',
             },
           ],

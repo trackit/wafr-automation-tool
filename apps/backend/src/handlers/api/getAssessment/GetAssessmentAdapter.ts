@@ -62,6 +62,7 @@ export class GetAssessmentAdapter {
             id: question.id,
             label: question.label,
             none: question.none,
+            note: question.note,
           })),
         })) ?? [],
       id: assessment.id,

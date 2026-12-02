@@ -1457,6 +1457,7 @@ components:
         - label
         - none
         - disabled
+        - note
         - bestPractices
       properties:
         id:
@@ -1467,6 +1468,10 @@ components:
           type: boolean
         disabled:
           type: boolean
+        note:
+          type: string
+          maxLength: 2084
+          description: Free-text reviewer note on the question, empty when there is none
         bestPractices:
           type: array
           items:
@@ -1478,6 +1483,10 @@ components:
           type: boolean
         disabled:
           type: boolean
+        note:
+          type: string
+          maxLength: 2084
+          description: Free-text reviewer note on the question, an empty string clears it
     BestPractice:
       type: object
       description: A best practice related to a question and pillar in the assessment

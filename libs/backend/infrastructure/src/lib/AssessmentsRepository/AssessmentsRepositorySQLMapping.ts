@@ -29,14 +29,17 @@ export function toDomainBestPractice(e: BestPracticeEntity): BestPractice {
   };
 }
 
-export function toDomainQuestion(e: QuestionEntity): Question {
+export function toDomainQuestion(questionEntity: QuestionEntity): Question {
   return {
-    id: e.id,
-    disabled: e.disabled,
-    label: e.label,
-    none: e.none,
-    primaryId: e.primaryId,
-    bestPractices: e.bestPractices.map((bp) => toDomainBestPractice(bp)),
+    id: questionEntity.id,
+    disabled: questionEntity.disabled,
+    label: questionEntity.label,
+    none: questionEntity.none,
+    note: questionEntity.note,
+    primaryId: questionEntity.primaryId,
+    bestPractices: questionEntity.bestPractices.map((bestPracticeEntity) =>
+      toDomainBestPractice(bestPracticeEntity),
+    ),
   };
 }
 

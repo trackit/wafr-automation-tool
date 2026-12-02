@@ -598,11 +598,15 @@ export interface components {
             label: string;
             none: boolean;
             disabled: boolean;
+            /** @description Free-text reviewer note on the question, empty when there is none */
+            note: string;
             bestPractices: components["schemas"]["BestPractice"][];
         };
         QuestionDto: {
             none?: boolean;
             disabled?: boolean;
+            /** @description Free-text reviewer note on the question, an empty string clears it */
+            note?: string;
         };
         /** @description A best practice related to a question and pillar in the assessment */
         BestPractice: {

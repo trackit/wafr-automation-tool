@@ -160,6 +160,7 @@ describe('getAssessment adapter', () => {
                 .withId('question-id')
                 .withLabel('question')
                 .withNone(false)
+                .withNote('Reviewed with the customer')
                 .build(),
             ])
             .build(),
@@ -215,6 +216,7 @@ describe('getAssessment adapter', () => {
                 id: 'question-id',
                 label: 'question',
                 none: false,
+                note: 'Reviewed with the customer',
               },
             ],
           },

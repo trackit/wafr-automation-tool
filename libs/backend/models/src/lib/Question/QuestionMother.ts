@@ -15,6 +15,7 @@ export class QuestionMother {
       id: 'question-id',
       label: 'Question Label',
       none: false,
+      note: '',
       primaryId: 'primary-id',
     });
   }
@@ -41,6 +42,11 @@ export class QuestionMother {
 
   public withNone(none: boolean): QuestionMother {
     this.data.none = none;
+    return this;
+  }
+
+  public withNote(note: string): QuestionMother {
+    this.data.note = note;
     return this;
   }
 

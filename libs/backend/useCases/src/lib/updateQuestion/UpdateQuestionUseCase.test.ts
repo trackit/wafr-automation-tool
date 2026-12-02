@@ -148,6 +148,54 @@ describe('UpdateQuestionUseCase', () => {
       }),
     );
   });
+
+  it('should update only the note of the question, keeping its other fields', async () => {
+    const { useCase, fakeAssessmentsRepository } = setup();
+
+    const user = UserMother.basic().build();
+
+    const question = QuestionMother.basic()
+      .withId('question-id')
+      .withDisabled(true)
+      .withNone(false)
+      .withNote('Old note')
+      .build();
+    const pillar = PillarMother.basic().withQuestions([question]).build();
+    const assessment = AssessmentMother.basic()
+      .withOrganization(user.organizationDomain)
+      .withLatestVersionNumber(1)
+      .build();
+    await fakeAssessmentsRepository.save(assessment);
+    await fakeAssessmentsRepository.createVersion({
+      assessmentVersion: AssessmentVersionMother.basic()
+        .withAssessmentId(assessment.id)
+        .withVersion(assessment.latestVersionNumber)
+        .withPillars([pillar])
+        .build(),
+      organizationDomain: user.organizationDomain,
+    });
+
+    await useCase.updateQuestion({
+      assessmentId: assessment.id,
+      pillarId: pillar.id,
+      questionId: question.id,
+      user,
+      questionBody: { note: 'Discussed with the customer on 2026-12-02' },
+    });
+
+    const updatedAssessment = await fakeAssessmentsRepository.get({
+      assessmentId: assessment.id,
+      organizationDomain: user.organizationDomain,
+    });
+    expect(updatedAssessment?.pillars?.[0].questions?.[0]).toEqual(
+      expect.objectContaining({
+        id: question.id,
+        disabled: true,
+        none: false,
+        note: 'Discussed with the customer on 2026-12-02',
+      }),
+    );
+  });
 });
 
 const setup = () => {

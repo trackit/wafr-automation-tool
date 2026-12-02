@@ -49,6 +49,7 @@ import ExportToAWSDialog from './export-to-aws-dialog';
 import FindingsDetails from './findings-details';
 import ListAWSMilestonesDialog from './list-aws-milestones-dialog';
 import PDFExportsDialog from './pdf-exports-dialog';
+import QuestionNote from './question-note';
 
 type BestPractice = components['schemas']['BestPractice'];
 type Question = components['schemas']['Question'];
@@ -507,6 +508,38 @@ export function AssessmentDetails() {
       });
     },
     [id, selectedPillar?.id, updateQuestionMutation, isReadOnly],
+  );
+
+  const handleSaveQuestionNote = useCallback(
+    async (pillarId: string, questionId: string, note: string) => {
+      if (!id || isReadOnly) return;
+      const assessmentQueryKey = ['assessment', id, version];
+      // A refetch started before the save would bring back the old note.
+      await queryClient.cancelQueries({ queryKey: assessmentQueryKey });
+      await updateQuestion({ assessmentId: id, pillarId, questionId, note });
+      queryClient.setQueryData<
+        components['schemas']['AssessmentContent'] | null
+      >(assessmentQueryKey, (previousData) => {
+        if (!previousData?.pillars) return previousData;
+        return {
+          ...previousData,
+          pillars: previousData.pillars.map((pillar) =>
+            pillar.id !== pillarId
+              ? pillar
+              : {
+                  ...pillar,
+                  questions: pillar.questions.map((question) =>
+                    question.id === questionId
+                      ? { ...question, note }
+                      : question,
+                  ),
+                },
+          ),
+        };
+      });
+      void queryClient.invalidateQueries({ queryKey: assessmentQueryKey });
+    },
+    [id, version, isReadOnly, queryClient],
   );
 
   const handleDisabledPillar = useCallback(
@@ -1154,6 +1187,20 @@ export function AssessmentDetails() {
                       />
                     )}
                   </div>
+                )}
+                {activeQuestion && selectedPillar && (
+                  <QuestionNote
+                    key={`${selectedPillar.id}-${activeQuestion.id}`}
+                    note={activeQuestion.note ?? ''}
+                    readOnly={isReadOnly}
+                    onSave={(note) =>
+                      handleSaveQuestionNote(
+                        selectedPillar.id,
+                        activeQuestion.id,
+                        note,
+                      )
+                    }
+                  />
                 )}
               </div>
             </>

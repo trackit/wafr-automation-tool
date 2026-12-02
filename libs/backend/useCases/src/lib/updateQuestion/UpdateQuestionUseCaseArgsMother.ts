@@ -60,6 +60,14 @@ export class UpdateQuestionUseCaseArgsMother {
     return this;
   }
 
+  public withNote(note?: string): UpdateQuestionUseCaseArgsMother {
+    this.data.questionBody = {
+      ...this.data.questionBody,
+      note,
+    };
+    return this;
+  }
+
   public build(): UpdateQuestionUseCaseArgs {
     return this.data;
   }

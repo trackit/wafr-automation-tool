@@ -2,7 +2,7 @@ import type { APIGatewayProxyEvent, APIGatewayProxyResult } from 'aws-lambda';
 import { z, type ZodType } from 'zod';
 
 import { tokenUpdateQuestionUseCase } from '@backend/useCases';
-import type { operations } from '@shared/api-schema';
+import { type operations, QUESTION_NOTE_MAX_LENGTH } from '@shared/api-schema';
 import { inject } from '@shared/di-container';
 
 import { getUserFromEvent } from '../../../utils/api/getUserFromEvent/getUserFromEvent';
@@ -19,6 +19,7 @@ const UpdateQuestionBodySchema = z
   .object({
     none: z.boolean(),
     disabled: z.boolean(),
+    note: z.string().max(QUESTION_NOTE_MAX_LENGTH),
   })
   .partial()
   .refine((obj) => Object.values(obj).some((v) => v !== undefined), {

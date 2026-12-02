@@ -81,6 +81,7 @@ export class QuestionSetService implements QuestionSetPort {
           id: questionId,
           label: rawQuestion.label,
           none: false,
+          note: '',
           primaryId: rawQuestion.primaryId,
         };
         for (const [bestPracticeId, rawBestPractice] of Object.entries(

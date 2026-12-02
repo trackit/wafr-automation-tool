@@ -218,6 +218,9 @@ export class QuestionEntity implements Question {
   @Column('boolean', { default: false })
   none!: boolean;
 
+  @Column('text', { default: '' })
+  note!: string;
+
   @Column('varchar')
   primaryId!: string;
 

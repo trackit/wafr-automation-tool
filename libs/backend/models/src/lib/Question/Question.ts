@@ -6,10 +6,12 @@ export interface Question {
   id: string;
   label: string;
   none: boolean;
+  note: string;
   primaryId: string;
 }
 
 export interface QuestionBody {
   disabled?: boolean;
   none?: boolean;
+  note?: string;
 }

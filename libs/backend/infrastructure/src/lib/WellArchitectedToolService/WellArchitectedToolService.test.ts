@@ -387,6 +387,64 @@ describe('WellArchitectedToolService', () => {
       );
     });
 
+    it('should send the question note as the answer notes', async () => {
+      const {
+        wellArchitectedToolService,
+        wellArchitectedClient,
+        wellArchitectedClientMock,
+      } = setup();
+
+      wellArchitectedClientMock.on(UpdateAnswerCommand).resolves({
+        $metadata: { httpStatusCode: 200 },
+      });
+
+      const question = QuestionMother.basic()
+        .withNote('Customer has no DR plan yet')
+        .build();
+
+      await wellArchitectedToolService.updateWorkloadAnswer(
+        wellArchitectedClient,
+        'workload-id',
+        'question-id',
+        [],
+        question,
+      );
+
+      const updateAnswersCalls =
+        wellArchitectedClientMock.commandCalls(UpdateAnswerCommand);
+      expect(updateAnswersCalls[0].args[0].input).toEqual(
+        expect.objectContaining({ Notes: 'Customer has no DR plan yet' }),
+      );
+    });
+
+    it('should send empty notes to clear a note written in the AWS console', async () => {
+      const {
+        wellArchitectedToolService,
+        wellArchitectedClient,
+        wellArchitectedClientMock,
+      } = setup();
+
+      wellArchitectedClientMock.on(UpdateAnswerCommand).resolves({
+        $metadata: { httpStatusCode: 200 },
+      });
+
+      const question = QuestionMother.basic().withNote('').build();
+
+      await wellArchitectedToolService.updateWorkloadAnswer(
+        wellArchitectedClient,
+        'workload-id',
+        'question-id',
+        [],
+        question,
+      );
+
+      const updateAnswersCalls =
+        wellArchitectedClientMock.commandCalls(UpdateAnswerCommand);
+      expect(updateAnswersCalls[0].args[0].input).toEqual(
+        expect.objectContaining({ Notes: '' }),
+      );
+    });
+
     it('should throw an error if the update answer fails', async () => {
       const {
         wellArchitectedToolService,
@@ -568,6 +626,7 @@ describe('WellArchitectedToolService', () => {
         QuestionId: 'question-id',
         SelectedChoices: ['best-practice-id'],
         IsApplicable: true,
+        Notes: '',
       });
     });
 
@@ -1148,6 +1207,7 @@ describe('WellArchitectedToolService', () => {
             },
           ],
           SelectedChoices: ['best-practice-id'],
+          Notes: 'Customer has no DR plan yet',
         },
         $metadata: { httpStatusCode: 200 },
       });
@@ -1175,6 +1235,7 @@ describe('WellArchitectedToolService', () => {
               expect.objectContaining({
                 primaryId: 'question-id',
                 label: 'Question 1',
+                note: 'Customer has no DR plan yet',
                 bestPractices: [
                   expect.objectContaining({
                     primaryId: 'best-practice-id',

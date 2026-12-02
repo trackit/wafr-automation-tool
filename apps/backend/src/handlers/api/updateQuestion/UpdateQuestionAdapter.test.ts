@@ -64,6 +64,50 @@ describe('updateQuestion adapter', () => {
       const response = await adapter.handle(event);
       expect(response.statusCode).toBe(400);
     });
+
+    it('should accept a body containing only a note', async () => {
+      const { adapter } = setup();
+
+      const event = UpdateQuestionAdapterEventMother.basic()
+        .withBody({ note: 'Reviewed with the customer' })
+        .build();
+
+      const response = await adapter.handle(event);
+      expect(response.statusCode).toBe(200);
+    });
+
+    it('should accept an empty note to clear it', async () => {
+      const { adapter } = setup();
+
+      const event = UpdateQuestionAdapterEventMother.basic()
+        .withBody({ note: '' })
+        .build();
+
+      const response = await adapter.handle(event);
+      expect(response.statusCode).toBe(200);
+    });
+
+    it('should accept a note of exactly 2084 characters', async () => {
+      const { adapter } = setup();
+
+      const event = UpdateQuestionAdapterEventMother.basic()
+        .withBody({ note: 'a'.repeat(2084) })
+        .build();
+
+      const response = await adapter.handle(event);
+      expect(response.statusCode).toBe(200);
+    });
+
+    it('should return a 400 status code with a note longer than 2084 characters', async () => {
+      const { adapter } = setup();
+
+      const event = UpdateQuestionAdapterEventMother.basic()
+        .withBody({ note: 'a'.repeat(2085) })
+        .build();
+
+      const response = await adapter.handle(event);
+      expect(response.statusCode).toBe(400);
+    });
   });
   describe('useCase and return value', () => {
     it('should call useCase with the correct parameters', async () => {
@@ -72,13 +116,18 @@ describe('updateQuestion adapter', () => {
       const assessmentId = '14270881-e4b0-4f89-8941-449eed22071d';
       const pillarId = '1';
       const questionId = '2';
-      const questionBody = { disabled: true, none: false };
+      const questionBody = {
+        disabled: true,
+        none: false,
+        note: 'Reviewed with the customer',
+      };
       const event = UpdateQuestionAdapterEventMother.basic()
         .withAssessmentId(assessmentId)
         .withPillarId(pillarId)
         .withQuestionId(questionId)
         .withDisabled(questionBody.disabled)
         .withNone(questionBody.none)
+        .withNote(questionBody.note)
         .build();
 
       await adapter.handle(event);

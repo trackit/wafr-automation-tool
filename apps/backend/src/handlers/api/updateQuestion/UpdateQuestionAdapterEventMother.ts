@@ -64,6 +64,11 @@ export class UpdateQuestionAdapterEventMother {
     return this;
   }
 
+  public withNote(note?: string): UpdateQuestionAdapterEventMother {
+    this.body.note = note;
+    return this;
+  }
+
   public withUser(
     user: Pick<User, 'id' | 'email'>,
   ): UpdateQuestionAdapterEventMother {

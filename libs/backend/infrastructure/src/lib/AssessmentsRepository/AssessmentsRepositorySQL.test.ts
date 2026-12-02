@@ -750,6 +750,60 @@ describe('AssessmentsRepositorySQL', () => {
       );
     });
 
+    it('should store and clear the note of a question', async () => {
+      const { repository } = setup();
+
+      const question = QuestionMother.basic().build();
+      const pillar = PillarMother.basic().withQuestions([question]).build();
+      const assessment = AssessmentMother.basic()
+        .withOrganization('organization1')
+        .build();
+      await repository.save(assessment);
+      await repository.createVersion({
+        assessmentVersion: AssessmentVersionMother.basic()
+          .withAssessmentId(assessment.id)
+          .withVersion(assessment.latestVersionNumber)
+          .withPillars([pillar])
+          .build(),
+        organizationDomain: assessment.organization,
+      });
+      const questionLocation = {
+        assessmentId: assessment.id,
+        organizationDomain: assessment.organization,
+        version: assessment.latestVersionNumber,
+        pillarId: pillar.id,
+        questionId: question.id,
+      };
+
+      const initialAssessment = await repository.get({
+        assessmentId: assessment.id,
+        organizationDomain: assessment.organization,
+      });
+      expect(initialAssessment?.pillars?.[0]?.questions?.[0]?.note).toBe('');
+
+      await repository.updateQuestion({
+        ...questionLocation,
+        questionBody: { note: 'First line\nSecond line' },
+      });
+      const annotatedAssessment = await repository.get({
+        assessmentId: assessment.id,
+        organizationDomain: assessment.organization,
+      });
+      expect(annotatedAssessment?.pillars?.[0]?.questions?.[0]?.note).toBe(
+        'First line\nSecond line',
+      );
+
+      await repository.updateQuestion({
+        ...questionLocation,
+        questionBody: { note: '' },
+      });
+      const clearedAssessment = await repository.get({
+        assessmentId: assessment.id,
+        organizationDomain: assessment.organization,
+      });
+      expect(clearedAssessment?.pillars?.[0]?.questions?.[0]?.note).toBe('');
+    });
+
     it('should be scoped by organization', async () => {
       const { repository } = setup();
 
@@ -1664,6 +1718,52 @@ describe('AssessmentsRepositorySQL', () => {
 
       expect(retrievedVersion).toBeDefined();
       expect(retrievedVersion?.version).toBe(2);
+    });
+
+    it('should keep question notes in the next version', async () => {
+      const { repository } = setup();
+
+      const question = QuestionMother.basic()
+        .withNote('Customer has no DR plan yet')
+        .build();
+      const pillar = PillarMother.basic().withQuestions([question]).build();
+      const assessment = AssessmentMother.basic()
+        .withOrganization('organization1')
+        .withLatestVersionNumber(1)
+        .build();
+      await repository.save(assessment);
+      await repository.createVersion({
+        assessmentVersion: AssessmentVersionMother.basic()
+          .withAssessmentId(assessment.id)
+          .withVersion(assessment.latestVersionNumber)
+          .withPillars([pillar])
+          .build(),
+        organizationDomain: assessment.organization,
+      });
+      const currentAssessment = await repository.get({
+        assessmentId: assessment.id,
+        organizationDomain: assessment.organization,
+      });
+
+      await repository.createNextAssessmentVersion({
+        assessmentId: assessment.id,
+        organizationDomain: assessment.organization,
+        assessmentVersion: {
+          createdBy: 'user1',
+          createdAt: new Date(),
+          pillars: currentAssessment?.pillars ?? [],
+          executionArn: '',
+        },
+      });
+
+      const nextVersion = await repository.getVersion({
+        assessmentId: assessment.id,
+        version: 2,
+        organizationDomain: assessment.organization,
+      });
+      expect(nextVersion?.pillars?.[0]?.questions?.[0]?.note).toBe(
+        'Customer has no DR plan yet',
+      );
     });
 
     it('should handle concurrent creations', async () => {

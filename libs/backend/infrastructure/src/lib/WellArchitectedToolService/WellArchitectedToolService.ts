@@ -228,6 +228,7 @@ export class WellArchitectedToolService implements WellArchitectedToolPort {
       QuestionId: questionId,
       SelectedChoices: selectedChoices,
       IsApplicable: questionData.none ? false : true,
+      Notes: questionData.note,
     });
     const response = await wellArchitectedClient.send(command);
     if (response.$metadata.httpStatusCode !== 200) {
@@ -483,6 +484,7 @@ export class WellArchitectedToolService implements WellArchitectedToolPort {
         return {
           ...question,
           none: noneSelected,
+          note: answer.Notes ?? '',
           bestPractices: question.bestPractices.map<BestPractice>(
             (bestPractice) => {
               const isSelected = selectedBestPracticePrimaryIds.includes(
